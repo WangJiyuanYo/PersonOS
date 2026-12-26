@@ -4,21 +4,11 @@ PersonOS 是一款用 Markdown 写日记、回看生活和整理下一步计划�
 
 日记放在自己选择的文件夹里，随时可以用文本编辑器打开。桌面版和命令行工具都能独立运行，无需安装 Obsidian 或配置模型服务。
 
-## 从源码运行
+## Windows 桌面版怎么启动
 
-准备 Windows x64、Git、Node.js 24 和 npm。在 PowerShell 中运行以下命令。首次安装需要下载依赖和 Electron 运行时。
+**打开 `Myself OS` 文件夹，双击 `Myself OS.exe`。** 桌面版自带运行时，无需另装 Node.js、npm 或 Obsidian。复制到其他电脑时，请保留整个文件夹，包括 `resources`、`locales` 和旁边的 DLL 文件。
 
-```powershell
-git clone https://github.com/WangJiyuanYo/PersonOS.git
-cd PersonOS
-npm ci
-npm run build
-npm start
-```
-
-构建后也可以直接打开 `dist\Myself OS\Myself OS.exe`。复制到其他电脑时请保留整个 `dist\Myself OS` 目录。
-
-想先看看界面，可以运行 `npm run dev`，在浏览器打开终端显示的本地地址。演示使用内存中的示例数据，刷新后重置。
+GitHub 的 `v1.3.0` 标签提供源码，当前尚未发布预编译的 Windows 包。如果你下载的是 **Code → Download ZIP**，请先按[从源码构建桌面版](#从源码构建桌面版)生成 EXE。
 
 ## 第一次使用
 
@@ -44,7 +34,22 @@ npm start
 
 桌面版默认在本机检索。可选的「复制复盘请求」会复制资料夹路径、日期范围和授权文字。发送给外部模型前请核对这些信息及允许读取的范围。导入结果时，应用会验证引用的日记路径、日期和行号，观察和建议仍需自行判断。
 
-## 命令行
+## 从源码构建桌面版
+
+在 Windows x64 上准备 Node.js 24 和 npm。已解压源码的用户可以直接在项目根目录打开 PowerShell，从 `npm ci` 开始。首次构建需要下载依赖和 Electron 运行时。
+
+```powershell
+git clone https://github.com/WangJiyuanYo/PersonOS.git
+cd PersonOS
+npm ci
+npm run build
+```
+
+构建完成后，双击 `dist\Myself OS\Myself OS.exe`。开发时也可以用 `npm start` 启动同一个 EXE。
+
+运行 `npm run dev` 可在浏览器中预览界面。演示使用内存中的示例数据，刷新后重置。
+
+## 可选的 Node.js 命令行工具
 
 在构建完成后运行。`--vault` 指向包含 `Daily` 的资料夹。示例使用当前用户文档目录下的 `Journal`，请按实际情况替换。
 
