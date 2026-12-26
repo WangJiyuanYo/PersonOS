@@ -14,7 +14,9 @@ export type RecordItem = {id:string;kind:Kind;title:string;body:string;date:stri
 export type Data = {today:string; entries:Entry[]; todo:Doc|null; runs:Doc|null; reviews:Review[]; records:RecordItem[]; warnings:string[]};
 export interface Host {
  vaultPath?:string;
+ copyRequest?(text:string):Promise<void>;
  setTodo?(previous:string,line:number,done:boolean):Promise<string>;
+ addTodo?(previous:string|null,title:string):Promise<string>;
  subscribe?(cb:()=>void):()=>void;
  load():Promise<Data>;
  saveReview(item:Review):Promise<void>;

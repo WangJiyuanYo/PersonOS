@@ -28,6 +28,7 @@ function formatted(old:string,next:string,diary:boolean){
 export async function createDisk(root:string):Promise<{
  root:string;host:Host;readNote(path:string):Promise<Note>;journal(date:string):Promise<Note>;
  setTodo(previous:string,line:number,done:boolean):Promise<string>;
+ addTodo(previous:string|null,title:string):Promise<string>;
  saveDiary(path:string,previous:string|null,next:string):Promise<void>;watch(cb:()=>void):()=>void;
 }>{
  if(!root.trim())throw invalid();
@@ -130,9 +131,20 @@ export async function createDisk(root:string):Promise<{
   await write(TODO,previous,next,false);
   return next;
  }
+ async function addTodo(previous:string|null,title:string){
+  if(previous!==null&&typeof previous!=='string'||typeof title!=='string'||!title.trim()||/[\r\n\0]/.test(title))throw invalid();
+  const original=previous??'';
+  const newline=original.match(/\r\n?|\n/)?.[0]??'\n';
+  const separator=original&&original!=='\uFEFF'&&!/[\r\n]$/.test(original)?newline:'';
+  const next=original+separator+'- [ ] '+title.trim()+newline;
+  const last=tasks({path:TODO,text:next}).at(-1);
+  if(last?.line!==next.split(/\r\n?|\n/).length-1)throw Error('请先闭合 Todo.md 末尾的代码块');
+  await write(TODO,previous,next,false);
+  return next;
+ }
  async function write(path:string,previous:string|null,next:string,diary:boolean){
   const date=dailyDate(path);
-  if(!valid(path)||!(diary?date:output(path)||(path===TODO&&previous!==null))||typeof next!=='string')throw invalid();
+  if(!valid(path)||!(diary?date:output(path)||path===TODO)||typeof next!=='string')throw invalid();
   if(diary&&!next.trim())throw Error('不能保存空白日记');
   if(diary&&previous===null&&path!==`Daily/${date}.md`)throw invalid();
   const parents=path.split('/').slice(0,-1);
@@ -191,5 +203,5 @@ export async function createDisk(root:string):Promise<{
   watcher.once('error',()=>{stop();cb()});
   return stop;
  }
- return {root,host,readNote,journal,setTodo,saveDiary:(path,previous,next)=>write(path,previous,next,true),watch};
+ return {root,host,readNote,journal,setTodo,addTodo,saveDiary:(path,previous,next)=>write(path,previous,next,true),watch};
 }

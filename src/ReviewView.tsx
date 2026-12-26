@@ -38,11 +38,13 @@ function ReviewAssist({data,host,item,busy,change}: Pick<Props,'data'|'host'> & 
   const [copy,setCopy] = useState<'idle'|'pending'|'done'|'failed'>('idle');
   const [feedback,setFeedback] = useState('');
   const [error,setError] = useState('');
+  const request = host.vaultPath ? requestText(item,host.vaultPath) : '';
   async function copyRequest() {
     if (!host.vaultPath) return;
     setCopy('pending');
     try {
-      await navigator.clipboard.writeText(requestText(item,host.vaultPath));
+      if (host.copyRequest) await host.copyRequest(request);
+      else await navigator.clipboard.writeText(request);
       setCopy('done');
     } catch {
       setCopy('failed');
@@ -58,20 +60,28 @@ function ReviewAssist({data,host,item,busy,change}: Pick<Props,'data'|'host'> & 
       setError(e instanceof Error ? e.message : String(e));
     }
   }
-  return <details className="mos-section review-assist"><summary><Sparkles size={16}/>请 Codex 帮我复盘</summary>
-    <p>此页面不联网。复制的是日期、库路径和请求，发送给 Codex 后才会授权它读取本期素材。导入会替换本期的 AI 候选内容，保留你的笔记和已选行动。</p>
-    {host.vaultPath && <div className="mos-tools">
+  return <details className="mos-section review-assist">
+    <summary><Sparkles size={16}/>用 Codex 复盘 · 复制请求，再导入回复</summary>
+    {request && <>
+      <h3>1　复制请求</h3>
+      <p>请求包含资料夹路径、日期和读取授权。发送后，Codex 会按请求读取本期日记。</p>
       <button disabled={busy || copy === 'pending'} onClick={copyRequest}>复制复盘请求</button>
-      {copy === 'done' && <small role="status">请求已复制。请在 Codex 中检查范围后发送。</small>}
-      {copy === 'failed' && <small role="alert">剪贴板不可用，请参考 README 中的 brief 命令。</small>}
-    </div>}
-    <textarea aria-label="导入 AI 复盘" rows={3} readOnly={busy} placeholder="粘贴带引用的 JSON 数组" value={paste}
+      {copy === 'done' && <p role="status">已复制，去 Codex 粘贴并发送。</p>}
+      {copy === 'failed' && <p role="alert">点击下方请求全文，按 Ctrl+C 复制。</p>}
+      <details key={copy} open={copy === 'failed'}>
+        <summary>查看请求全文</summary>
+        <textarea aria-label="复盘请求全文" readOnly rows={5} value={request} onClick={event=>event.currentTarget.select()}/>
+      </details>
+      <h3>2　在 Codex 里发送</h3>
+      <p>在能访问这份日记资料夹的本机 Codex 中新建对话，粘贴请求，核对日期和路径后发送。</p>
+    </>}
+    <h3>{request && '3　'}粘贴 Codex 回复</h3>
+    <p>复制回复中从 [ 到 ] 的完整内容。导入会替换本期 AI 观察和建议，保留笔记和已选计划。</p>
+    <textarea aria-label="导入 AI 复盘" rows={3} readOnly={busy} placeholder="在这里粘贴 Codex 返回的 JSON" value={paste}
       onChange={e => { setPaste(e.target.value); setFeedback(''); setError(''); }}/>
-    <div className="mos-tools">
-      <button disabled={!paste.trim() || busy} onClick={preview}>核对引用并预览</button>
-      {error && <small role="alert">{error}</small>}
-      {feedback && <small role="status">{feedback}</small>}
-    </div>
+    <button disabled={!paste.trim() || busy} onClick={preview}>核对引用并导入草稿</button>
+    {error && <p role="alert">{error}</p>}
+    {feedback && <p role="status">{feedback}</p>}
   </details>;
 }
 
@@ -226,23 +236,31 @@ export function ReviewView({data, host, reload, range, select, onDirty, notify}:
       {fact.text} {candidates && convert(fact.text.replace(/^AI 待核对 · /,''))}{evidence(fact.evidence)}
     </div>);
   }
-  const memories = useMemo(()=>{
-    const highlights = new Set(item.highlights.map(fact=>JSON.stringify(fact)));
-    return [...item.highlights,...item.facts.filter(fact=>!highlights.has(JSON.stringify(fact)))]
-      .sort((left,right)=>(left.evidence[0]?.date??'').localeCompare(right.evidence[0]?.date??''));
-  },[item.highlights,item.facts]);
-  function memory(fact:Fact,index:number){
-    const source=fact.evidence[0];
-    const diary=fact.text.startsWith('日记摘录 · ');
-    return <div className="review-memory" key={index}>
-      {source&&<time dateTime={source.date} title={source.date}>{range.start.slice(0,4)===range.end.slice(0,4)?source.date.slice(5).replace('-',' / '):source.date}</time>}
-      <div>{diary?fact.text.slice('日记摘录 · '.length):fact.text}
-        {fact.evidence.length===1&&diary?
-          <button className="mos-link" title={source.path} onClick={()=>open(source.path,source.line)}>查看原文<ExternalLink size={12}/></button>
-          :evidence(fact.evidence)}
-      </div>
-    </div>;
+  const days = useMemo(() => {
+    const grouped = new Map<string, Data['entries']>();
+    for (const entry of data.entries) {
+      if (entry.date < range.start || entry.date > range.end || entry.date > data.today || !entry.body.trim()) continue;
+      const entries = grouped.get(entry.date) ?? [];
+      entries.push(entry);
+      grouped.set(entry.date, entries);
+    }
+    return [...grouped].sort(([a],[b]) => a.localeCompare(b));
+  }, [data.entries, data.today, range.start, range.end]);
+  function memory([date, entries]: typeof days[number]) {
+    const day = new Date(`${date}T12:00:00`);
+    const year = range.start.slice(0,4) === range.end.slice(0,4) ? '' : `${day.getFullYear()}年`;
+    return <article className={entries.length === 1 ? 'review-memory single-note' : 'review-memory'} key={date}>
+      <time dateTime={date}>{year}{day.getMonth()+1}月{day.getDate()}日 · 周{'日一二三四五六'[day.getDay()]}</time>
+      {entries.map(entry => <div key={entry.path}>
+        <p>{entry.body.slice(0,300)}{entry.body.length > 300 && '…'}</p>
+        <button className="mos-link" title={entry.path} onClick={()=>open(entry.path,entry.lines[0]?.line)}>
+          查看原文<ExternalLink size={12}/>
+        </button>
+      </div>)}
+    </article>;
   }
+  const observations = [...item.highlights,...item.facts].filter(fact=>!fact.text.startsWith('日记摘录 · '));
+  const archived = saved ? item.facts.filter(fact=>fact.text.startsWith('日记摘录 · ')) : [];
   const valid = custom.start.length === 10 && custom.end.length === 10 && custom.start <= custom.end;
   const current = rangeFor(range.period === 'custom' ? 'week' : range.period,data.today);
   const state = busy ? '保存中' : locked ? '已确认' : edit ? '未保存' : saved ? '草稿' : '新复盘';
@@ -297,12 +315,15 @@ export function ReviewView({data, host, reload, range, select, onDirty, notify}:
     </details>}
     <div key={key} className="review-blocks">
       <div className="review-reading">
+      {!locked && <ReviewAssist key={`${key}/${assistVersion}`} data={data} host={host} item={item} busy={busy} change={change}/>}
       <section className="mos-section review-memories">
-        <h2><BookOpen/>这段时间<small>{item.coverage} 天日记</small></h2>
-        {memories.slice(0,3).map(memory)}
-        {!memories.length&&<p>这段时间还没有日记。可以从想记住的一件事写起。</p>}
-        {memories.length>3&&<details><summary>更多记录 · {memories.length-3}</summary>{memories.slice(3).map(memory)}</details>}
+        <h2><BookOpen/>每日回顾<small>{days.length} 天日记</small></h2>
+        {days.slice(0,7).map(memory)}
+        {!days.length && <p>这段时间还没有日记。可以从想记住的一件事写起。</p>}
+        {days.length > 7 && <details key={key}><summary>其余 {days.length-7} 天</summary>{days.slice(7).map(memory)}</details>}
+        {archived.length > 0 && <details><summary>保存时的摘录</summary>{facts(archived)}</details>}
       </section>
+      {observations.length > 0 && <section className="mos-section"><h2>本期观察</h2>{facts(observations)}</section>}
       {(item.previous||item.follow.length>0)&&<section className="mos-section"><h2><History/>上期计划回访</h2>
         {item.previous && <button className="mos-link" onClick={() => open(item.previous!)}>查看上期原文<ExternalLink size={13}/></button>}
         {!item.follow.length && <p>没有待回访的计划。</p>}
@@ -315,7 +336,6 @@ export function ReviewView({data, host, reload, range, select, onDirty, notify}:
           {evidence(f.evidence)}{f.status === '延后' && convert(f.action.text,f.action.goalId)}
         </div>)}
       </section>}
-      {!locked && <ReviewAssist key={assistVersion} data={data} host={host} item={item} busy={busy} change={change}/>}
       </div>
       <div className="review-writing">
       <section className="mos-section review-notes"><h2><Feather/>复盘笔记<small>{state}</small></h2>

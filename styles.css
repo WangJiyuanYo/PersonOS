@@ -76,6 +76,13 @@
 .mos .review-memory { padding:12px 0; white-space:pre-wrap; }
 .mos .review-memory time { display:block; color:var(--mos-accent); font-size:13px; font-variant-numeric:tabular-nums; }
 .mos .review-memory .mos-link { display:flex; }
+.mos .review-memory p {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3;
+  overflow:hidden; overflow-wrap:anywhere; margin:3px 0;
+}
+.mos .review-assist h3 { font-size:14px; margin:16px 0 4px; }
+.mos .review-assist p { font-size:13px; line-height:1.7; margin:4px 0 9px; }
+.mos .review-assist summary svg { vertical-align:middle; margin-right:6px; }
 .mos .review-blocks h2 small { margin-left:auto; font-weight:400; }
 .mos details { min-width: 0; }
 .mos summary { color: var(--mos-accent); cursor: pointer; font-size: 14px; padding: 6px 0; }

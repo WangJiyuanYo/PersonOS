@@ -1,8 +1,9 @@
 import {useState,useEffect,useCallback,useMemo,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
-import {BookOpen,Check,FolderOpen,X} from 'lucide-react';
+import {BookOpen,Check,X} from 'lucide-react';
+import {Welcome,Preferences,type Theme} from './Preferences';
 import {App} from '../src/App';
-import type {Host} from '../src/types';
+import type {Host,Data} from '../src/types';
 import type {Library,Note} from './preload';
 import {today} from '../src/store';
 import {dailyDate} from '../src/core';
@@ -47,12 +48,12 @@ function Editor({note,id,close,changed,paths,turn}:{note:Active;id:number;close:
    }else{box.current?.querySelector('article')?.focus({preventScroll:true});box.current?.querySelector('mark')?.scrollIntoView({block:'center'})}
  },[editing,note.line]);
  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty]);
- async function save(){if(busy||!draft.trim()||!dirty)return;setBusy(true);fail('');
+  async function save(){if(busy||!draft.trim()||!dirty)return;ask(undefined);setBusy(true);fail('');
   try{const newline=note.text.includes('\r\n')?'\r\n':'\n';const next=(note.text.startsWith('\uFEFF')?'\uFEFF':'')+draft.replace(/\n/g,newline);await api.save(id,note.path,note.exists?note.text:null,next);changed();close()}
   catch(e){fail(message(e)+'。当前文字仍保留在此，可先复制再重新打开。');setBusy(false)}
  }
  const weekday=day?'星期'+'日一二三四五六'[new Date(day+'T00:00:00').getDay()]:'';
- const status=!editing?'只读预览':busy?'保存中…':error?'保存失败':dirty||!note.exists?'未保存':'已保存至本机';
+  const status=!editing?'只读预览':busy?'保存中…':error?'保存失败':!draft.trim()?'请填写正文':dirty||!note.exists?'未保存':'已保存至本机';
  return <dialog className="note-sheet" ref={box} aria-labelledby="note-title" onCancel={e=>{e.preventDefault();if(busy)return;if(discard){ask(undefined);area.current?.focus()}else if(editing)cancelEdit();else leave()}} onKeyDown={e=>{if(e.nativeEvent.isComposing)return;if(!editing&&pos>=0&&e.target instanceof HTMLElement&&e.target.tagName==='ARTICLE'&&!e.shiftKey&&!window.getSelection()?.toString()&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();void flip(e.key==='ArrowLeft'?-1:1)}if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();if(editing)void save()}}}>
   <header>
    <div className="note-heading">
@@ -67,7 +68,8 @@ function Editor({note,id,close,changed,paths,turn}:{note:Active;id:number;close:
   {error&&<p role="alert">{error}</p>}
   <footer>
    {discard?<>
-    <span>尚未保存这次修改</span>
+     <span>修改未保存</span>
+     <button disabled={busy||!draft.trim()} className="emphasis" onClick={save}>保存并关闭</button>
      <button disabled={busy} onClick={()=>{ask(undefined);area.current?.focus()}}>继续编辑</button>
      <button disabled={busy} className="discard" onClick={discard==='close'?close:leaveEditor}>放弃修改</button>
    </>:editing?<>
@@ -85,14 +87,36 @@ function Editor({note,id,close,changed,paths,turn}:{note:Active;id:number;close:
 }
 function Workspace(){
  const [library,setLibrary]=useState<Library>();const [active,activate]=useState<Active>();const [error,fail]=useState('');const [saved,showSaved]=useState(false);
- const [dark,setDark]=useState(()=>localStorage.getItem('theme')?localStorage.getItem('theme')==='dark':matchMedia('(prefers-color-scheme:dark)').matches);
+ const [theme,setTheme]=useState<Theme>(()=>{
+  const value=localStorage.getItem('theme');
+  return value==='dark'||value==='light'?value:'system';
+ });
+ const [nickname,setNickname]=useState(()=>localStorage.getItem('mos.nickname')??'');
+ const rename=useCallback((value:string)=>{localStorage.setItem('mos.nickname',value.trim());setNickname(value)},[]);
  const paths=useRef<string[]>([]),opening=useRef(false),returnFocus=useRef<HTMLElement>(undefined);
  const unsaved=useRef(0);const refresh=useRef<()=>void>(()=>{});
  const id=library?.generation??0;
  useEffect(()=>{api.current().then(setLibrary).catch(e=>fail(message(e)))},[]);
- useEffect(()=>{document.body.classList.toggle('theme-dark',dark);localStorage.setItem('theme',dark?'dark':'light')},[dark]);
+ useEffect(()=>{
+  const system=matchMedia('(prefers-color-scheme:dark)');
+  const apply=()=>document.body.classList.toggle('theme-dark',theme==='system'?system.matches:theme==='dark');
+  apply();localStorage.setItem('theme',theme);
+  system.addEventListener('change',apply);
+  return()=>system.removeEventListener('change',apply);
+ },[theme]);
  useEffect(()=>{if(saved){const t=setTimeout(()=>showSaved(false),2600);return()=>clearTimeout(t)}},[saved]);
- const choose=useCallback(async()=>{if(unsaved.current||document.querySelector('.mos-editor')){fail('请先保存或取消当前编辑，再切换资料夹。');return}try{const lib=await api.choose(id);if(lib.generation!==id){activate(undefined);setLibrary(lib);fail('')}}catch(e){fail(message(e))}},[id]);
+ const start=useCallback(async(create:boolean,name?:string)=>{
+  if(unsaved.current||document.querySelector('.mos-editor')){fail('请先保存或取消当前编辑，再切换资料夹。');return}
+  fail('');
+  try{
+   const lib=await (create?api.create(id):api.choose(id));
+   if(lib.generation!==id){
+    activate(undefined);setLibrary(lib);
+    if(name!==undefined)rename(name);
+   }
+  }catch(error){fail(message(error))}
+ },[id,rename]);
+ const choose=useCallback(()=>start(false),[start]);
  const rememberFocus=useCallback(()=>{
   const focused=document.activeElement;
   if(focused instanceof HTMLElement&&!focused.closest('.note-sheet'))returnFocus.current=focused;
@@ -105,12 +129,22 @@ function Workspace(){
  };
  const openDay=useCallback(async(date:string)=>{if(opening.current)return;opening.current=true;rememberFocus();try{const note=await api.day(id,date);fail('');activate({...note,editing:true})}catch(e){fail(message(e))}finally{opening.current=false}},[id,rememberFocus]);
  const read=useCallback(async(p:string,line?:number)=>{if(opening.current)return;opening.current=true;rememberFocus();try{const note=await api.read(id,p);if(!note.exists)throw Error('文件已移动，请刷新后重试。');fail('');activate({...note,line,editing:false})}finally{opening.current=false}},[id,rememberFocus]);
- const host=useMemo<Host>(()=>({vaultPath:library?.root,setTodo:(previous,line,done)=>api.todo(id,previous,line,done),load:async()=>{const data=await api.load(id);paths.current=data.entries.filter(e=>e.body.trim()).map(e=>e.path);return data},saveReview:r=>api.review(id,r),saveRecord:r=>api.record(id,r),
+ const host=useMemo<Host>(()=>({vaultPath:library?.root,
+ copyRequest:text=>api.copyRequest(id,text),
+ addTodo:(previous,title)=>api.addTodo(id,previous,title),
+ setTodo:(previous,line,done)=>api.todo(id,previous,line,done),load:async()=>{const data=await api.load(id);paths.current=data.entries.filter(e=>e.body.trim()).map(e=>e.path);return data},saveReview:r=>api.review(id,r),saveRecord:r=>api.record(id,r),
   open:read,journal:()=>openDay(today()),
   subscribe:cb=>{refresh.current=cb;let last=today();const timer=setInterval(()=>{if(today()!==last){last=today();cb()}},30000);const stop=api.listen(id,cb);return()=>{clearInterval(timer);stop()}}
  }),[id,library,openDay,read]);
- const desktop=useMemo(()=>({root:library?.root||'',choose,toggleTheme:()=>setDark(d=>!d),openDay,dirty:(n:number)=>{unsaved.current=n}}),[library,choose,openDay]);
- return <>{library?.root?<App key={id} host={host} desktop={desktop}/>:<main className="start"><BookOpen size={36}/><h1>Myself OS</h1><p>选择包含 Daily 的目录，也可以从空文件夹开始。</p><button className="emphasis" disabled={!library} onClick={choose}><FolderOpen size={17}/>选择资料夹</button></main>}
+ const desktop=useMemo(()=>({
+  root:library?.root||'',nickname:nickname.trim(),choose,openDay,dirty:(count:number)=>{unsaved.current=count},
+  toggleTheme:()=>setTheme(document.body.classList.contains('theme-dark')?'light':'dark'),
+  settings:(data:Data)=><Preferences data={data} root={library!.root} nickname={nickname} rename={rename}
+   theme={theme} setTheme={setTheme} choose={choose} reveal={()=>api.reveal(id).catch(error=>fail(message(error)))}/>
+ }),[library,id,choose,openDay,nickname,rename,theme]);
+ if(!library)return <p role="status">{error||'正在打开…'}</p>;
+ if(!library.root)return <Welcome library={library} nickname={nickname} start={start} error={error}/>;
+ return <><App key={id} host={host} desktop={desktop}/>
  {active&&<Editor key={active.path} paths={paths.current} turn={read} note={active} id={id} close={closeNote} changed={()=>{showSaved(true);refresh.current()}}/>}
  {(error||saved)&&<div className="toast" role="status" onClick={()=>{fail('');showSaved(false)}}>{error||'日记已保存在本机'}</div>}</>
 }

@@ -1,15 +1,49 @@
 html,body,#root{height:100%;margin:0;overflow:hidden}
 body{font:15px/1.65 'Segoe UI','Microsoft YaHei UI',sans-serif;background:var(--paper);color:var(--ink)}
 body.theme-dark{color-scheme:dark}
-.start{margin:25vh auto;max-width:540px;text-align:center}
-.start button{border-radius:9px;font:inherit;color:inherit;border:1px solid var(--line);padding:7px 16px;cursor:pointer;background:transparent;display:inline-flex;align-items:center;gap:6px}
-.start button:hover{background:var(--pale)}
-.start button.emphasis{background:var(--accent);color:white;border-color:transparent}
+.mos.mos-desktop.start{display:flex;overflow:auto;padding:24px;background:var(--paper)}
+.start form{margin:auto;width:min(100%,650px);background:var(--field);border:1px solid var(--edge);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);flex:none}
+.start aside{position:relative;isolation:isolate;height:clamp(90px,18vh,160px)}
+.start .welcome-body{padding:24px 36px 30px}
+.start h1,.preferences h1{font-family:inherit;font-size:27px;letter-spacing:0;margin:0}
+.start p{margin:5px 0 18px;color:var(--hint)}
+.start fieldset{display:grid;gap:12px;padding:0;border:0;margin:0;min-width:0}
+.start .welcome-name,.start footer,.preferences .pref-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.start .welcome-name{margin-bottom:6px}
+.start .welcome-name input,.preferences input{width:min(255px,100%);padding:7px 12px}
+.start .welcome-choice{display:flex;align-items:center;gap:13px;cursor:pointer;padding:12px 16px;border:1px solid var(--line);border-radius:13px;font-weight:600}
+.start .welcome-choice:has(:checked){background:var(--mos-wash);border-color:var(--accent)}
+.start .welcome-choice input{width:17px;height:17px;flex:none;accent-color:var(--accent);margin:0}
+.start small,.preferences small{display:block;color:var(--hint);font-size:13px;font-weight:400;overflow-wrap:anywhere}
+.start footer{margin-top:8px}
+.start footer small{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.start footer button{padding:10px 24px}
+.start [role=alert]{color:var(--plum);margin:6px 0}
+.mos-desktop .day-intro h1{overflow-wrap:anywhere}
+.preferences{max-width:880px;margin:12px auto;display:grid;gap:16px}
+.preferences .pref-row{padding-top:15px}
+.preferences .pref-row+.pref-row{margin-top:16px;border-top:1px solid var(--edge)}
+.preferences svg{vertical-align:middle}
+.preferences h2 svg,.preferences .pref-row>div>svg{color:var(--accent)}
+.preferences .pref-options{display:flex;flex-wrap:wrap;gap:7px}
+.preferences .pref-options button{padding:7px 12px;gap:6px}
+.preferences section p{margin:10px 0;color:var(--hint);font-size:14px}
+.preferences section .pref-path{background:var(--rail);padding:9px 13px;border-radius:8px;overflow-wrap:anywhere;user-select:text;margin-bottom:0;color:var(--ink)}
+.preferences section>small{margin-top:9px}
+.preferences details{border-top:1px solid var(--edge);padding-top:10px;margin-top:10px;font-size:14px}
+.preferences summary{color:var(--accent);cursor:pointer}
+@media(max-height:670px){
+ .mos.mos-desktop.start{padding:12px}
+ .start aside{height:64px}
+ .start .welcome-body{padding:14px 24px}
+ .start fieldset{gap:8px}
+ .start .welcome-choice{padding:7px 12px}
+ .start p{margin-bottom:10px}
+}
 .toast{background:var(--ink);color:var(--paper);border-radius:10px;position:fixed;bottom:26px;left:50%;transform:translateX(-50%);padding:12px 24px;z-index:20;cursor:pointer}
 
 body { --field:#fffefa; --paper:#fbf9f4; --ink:#212539; --line:#d9d3ca; --hint:#5b6071; --accent:#5148a3; --pale:#eceaf9; }
 body.theme-dark { --field:#232432; --paper:#191a25; --ink:#f5f2ec; --line:#48495c; --hint:#bcbfd2; --accent:#c3bcff; --pale:#353251; }
-body.theme-dark .start button.emphasis { color:var(--paper); }
 .note-sheet {
   --sun:#f8d99355;
   --gold:#a47427;

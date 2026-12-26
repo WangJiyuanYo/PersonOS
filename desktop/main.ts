@@ -1,7 +1,7 @@
-import {app, BrowserWindow, dialog, ipcMain, Menu, session} from 'electron';
+import {app, BrowserWindow, clipboard, dialog, ipcMain, Menu, session, shell} from 'electron';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {readFile,writeFile,rename,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,rename,mkdir,stat} from 'node:fs/promises';
 import {createDisk} from '../src/disk';
 import {dailyDate} from '../src/core';
 import {output,source} from '../src/store';
@@ -15,7 +15,8 @@ type Disk=Awaited<ReturnType<typeof createDisk>>;
 let disk:Disk|undefined, stop:(()=>void)|undefined, generation=0;
 let pending=0,choosing=false;
 const config=()=>join(app.getPath('userData'),'workspace.json');
-const current=()=>({root:disk?.root??'',generation});
+let unavailable=false;
+const current=()=>({root:disk?.root??'',generation,documents:app.getPath('documents'),unavailable:!disk&&unavailable});
 function notify(){if(win&&!win.isDestroyed())win.webContents.send('mos:changed',generation)}
 async function switchTo(folder:string,remember:boolean){
  if(!folder||folder.startsWith('\\\\')||folder.startsWith('//'))throw Error('请选择本机 Markdown 资料夹');
@@ -25,27 +26,51 @@ async function switchTo(folder:string,remember:boolean){
  stop?.();disk=next;stop=unwatch;generation++;return current();
 }
 async function restore(){
- let folder='';try{folder=JSON.parse(await readFile(config(),'utf8')).root}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')return}
+ let folder='';try{folder=JSON.parse(await readFile(config(),'utf8')).root}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT'){unavailable=true;return}}
  if(!folder)folder=app.commandLine.getSwitchValue('library');
- if(folder)try{await switchTo(folder,true)}catch{ /* disconnected libraries are re-selected in the UI */ }
+ if(folder)try{await switchTo(folder,true)}catch{unavailable=true}
 }
 function handlers(){
  ipcMain.handle('mos:call',async(event,name:string,id:number,...args:unknown[])=>{
   if(!win||event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame||event.senderFrame.url!==pathToFileURL(entry).href)throw Error('来源无效');
   if(name==='current')return current();
   if(id!==generation)throw Error('资料夹已切换，请重新打开记录');
-  if(name==='choose'){
+  if(name==='choose'||name==='create'){
    if(choosing||pending)throw Error('正在保存，请稍后再切换');choosing=true;
-   try{const {filePaths,canceled}=await dialog.showOpenDialog(win,{title:'选择包含 Daily 的目录，或一个空文件夹',properties:['openDirectory','createDirectory'],defaultPath:disk?.root});
+   try{
+    if(name==='create'){
+     if(disk)throw Error('已经打开了日记文件夹');
+     for(let index=1;index<=100;index++){
+      const path=join(app.getPath('documents'),index===1?'Myself OS':`Myself OS (${index})`);
+      try{await mkdir(path)}catch(error){
+       if((error as NodeJS.ErrnoException).code==='EEXIST')continue;
+       throw Error('无法在文档中创建文件夹，请选择其他可写的空文件夹。');
+      }
+      return await switchTo(path,true);
+     }
+     throw Error('同名文件夹过多，请自行选择空文件夹。');
+    }
+    const {filePaths,canceled}=await dialog.showOpenDialog(win,{title:'选择日记所在的文件夹（包含 Daily），或选择空文件夹',properties:['openDirectory','createDirectory'],defaultPath:disk?.root});
     return canceled?current():await switchTo(filePaths[0],true);
    }finally{choosing=false}
   }
   if(!disk||choosing)throw Error('请先选择资料夹');
+  if(name==='reveal'){
+   if(!(await stat(disk.root)).isDirectory()||await shell.openPath(disk.root))throw Error('无法打开文件夹，请检查保存位置。');
+   return;
+  }
+  if(name==='copyRequest'){
+    const [request]=args;
+    if(typeof request!=='string'||request.length>50000)throw Error('请求格式无效');
+    clipboard.writeText(request);
+    return;
+  }
   const [p,old,text]=args;
   pending++;
   try{
    switch(name){
     case 'load':return await disk.host.load();
+    case 'addTodo':if((p===null||typeof p==='string')&&typeof old==='string')return await disk.addTodo(p,old);break;
     case 'todo':if(typeof p==='string'&&typeof old==='number'&&typeof text==='boolean')return await disk.setTodo(p,old,text);break;
     case 'review':return await disk.host.saveReview(p as Review);
     case 'record':return await disk.host.saveRecord(p as RecordItem);

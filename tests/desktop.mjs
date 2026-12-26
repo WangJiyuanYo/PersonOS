@@ -27,12 +27,22 @@ try{
  assert.equal(await page.getByRole('checkbox').count(),1);assert.equal(readFileSync(todoFile,'utf8'),before);
  await click('移回随手记 · 约朋友');assert.equal(await task.count(),0);
  await click('随手记');await click('本周做 · 约朋友');await click('本周做 · 读书');await click('随手记');
- await task.click();await click('\u64A4\u9500');await task.waitFor();assert.equal(readFileSync(todoFile,'utf8'),before);
+ const reading=page.getByRole('checkbox',{name:'读书',exact:true});
+ const undo=page.locator('.todo-undo');
+ await task.click();await reading.click();
+ await undo.getByText('已完成 · 读书',{exact:true}).waitFor();
+ assert.equal(readFileSync(todoFile,'utf8'),before.replace('[ ]','[x]').replace('[ ]','[x]'));
+ await click('撤销');await reading.waitFor();
+ await undo.getByText('已完成 · 约朋友',{exact:true}).waitFor();
+ assert.equal(await reading.isChecked(),false);
+ assert.equal(readFileSync(todoFile,'utf8'),before.replace('[ ]','[x]'));
+ await click('撤销');await task.waitFor();await undo.waitFor({state:'detached'});
+ assert.equal(await task.isChecked(),false);assert.equal(readFileSync(todoFile,'utf8'),before);
  await task.focus();await page.keyboard.press('Space');await page.locator('.todo-undo').waitFor();assert.equal(readFileSync(todoFile,'utf8'),before.replace('[ ]','[x]'));
  await page.locator('.todo-completed summary').click();assert.ok(await task.isChecked());await task.click();await page.locator('.todo-panel > .todo-line input').first().waitFor();await page.getByText('\u5DF2\u6062\u590D \u00B7 \u7EA6\u670B\u53CB').waitFor();assert.equal(readFileSync(todoFile,'utf8'),before);
  await click('\u7EA6\u670B\u53CB');await page.locator('dialog mark').waitFor();await click('\u5173\u95ED');await task.click();await page.getByText('\u5DF2\u5B8C\u6210 \u00B7 \u7EA6\u670B\u53CB').waitFor();
  await click('\u5199\u51E0\u53E5');const date=await page.locator('dialog h2').innerText();const file=join(root,'Daily',date+'.md');
- assert.ok(!existsSync(file));await box().fill('今天看了云。');await page.keyboard.press('Control+s');await saved();assert.equal(readFileSync(file,'utf8'),'今天看了云。');
+ assert.ok(!existsSync(file));await box().fill('今天看了云。');await click('关闭记录');await click('保存并关闭');await saved();assert.equal(readFileSync(file,'utf8'),'今天看了云。');
  await click(date+'，有正文');await box().fill('今天看了晚霞。\n散步回家。');await click('保存日记');await saved();assert.match(readFileSync(file,'utf8'),/^今天看了晚霞。/);
  await click('写几句');await box().fill('尚未保存的草稿');writeFileSync(file,'外部改动');await click('保存日记');await page.locator('dialog [role=alert]').waitFor();assert.equal(readFileSync(file,'utf8'),'外部改动');await click('取消');await click('放弃修改');
  await click('时间线');const updatedQuote=page.locator('[data-page="时间线"]').getByText('外部改动',{exact:true});await updatedQuote.click();await page.locator('dialog mark').waitFor();await click('关闭');
@@ -47,6 +57,21 @@ try{
  await quit();await start(false);await click('随手记');await page.getByRole('button',{name:'本周做 · 读书',exact:true}).waitFor();await click('随手记');assert.equal(await page.getByRole('checkbox').count(),0);
  await client.evaluate(({dialog},p)=>{dialog.showOpenDialog=async()=>({filePaths:[p],canceled:false})},second);
  await click('切换目录');await page.getByText('新资料夹',{exact:true}).waitFor();await page.getByText('写下第一篇日记后，这里会留下日期。').waitFor();assert.equal(await page.getByText('再看看晚霞').count(),0);
+ const capture=page.getByRole('textbox',{name:'新增待办'});
+ await capture.fill('买牛奶');await capture.press('Enter');
+ await page.getByText('已添加到随手记 · 买牛奶').waitFor();
+ const milk=page.getByRole('checkbox',{name:'买牛奶'});
+ await milk.waitFor();assert.equal(await capture.inputValue(),'');
+ await capture.fill('寄快递');await click('添加待办');
+ await page.getByRole('checkbox',{name:'寄快递'}).waitFor();
+ await milk.click();await page.locator('.todo-undo').waitFor();
+ await capture.fill('未提交的内容');await click('查找待办');
+ const search=page.getByRole('textbox',{name:'搜索待办'});
+ await search.fill('牛奶');assert.ok(await milk.isChecked());
+ assert.equal(await page.getByRole('checkbox').count(),1);
+ await search.fill('不存在');await page.getByText('没有匹配的待办').waitFor();
+ await search.press('Escape');assert.equal(await capture.inputValue(),'未提交的内容');
+ assert.equal(readFileSync(join(second,'Todo.md'),'utf8'),'- [x] 买牛奶\n- [ ] 寄快递\n');
  assert.ok(!existsSync(join(root,'.obsidian')));assert.deepEqual(errors,[]);console.log('PASS · packaged EXE, empty folder, create, edit, calendar, conflict, external refresh, source, review, target, restart, switch, no Obsidian metadata');
 } catch(e){if(page&&!page.isClosed())console.error('View:',(await page.locator('body').innerText({timeout:1500}).catch(()=>'' )).slice(0,440));console.error(errors);throw e}
 finally{await quit();rmSync(scratch,{recursive:true,force:true,maxRetries:6,retryDelay:250})}

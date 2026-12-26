@@ -49,14 +49,16 @@
 }
 .mos-desktop .review-writing { background:linear-gradient(90deg,#44253706,transparent 4%); }
 .mos-desktop .review-memories h2 svg,.mos-desktop .review-memory time{color:var(--plum)}
-.mos-desktop .review-memory>div{font:16px/1.85 var(--display)}
-.mos-desktop .review-memory time{font:italic 16px/1.6 Georgia,serif}
+.mos-desktop .review-memory>div p{font:15px/1.75 var(--display);color:inherit}
+.mos-desktop .review-memory time{font:600 14px/1.6 'Microsoft YaHei UI',sans-serif}
 .mos-desktop .review-memory>div .mos-link{font-family:'Microsoft YaHei UI',sans-serif}
 .mos-desktop .review-blocks .mos-section h2{font:600 19px/1.5 var(--display)}
 .mos-desktop .review-blocks h2 small{font-family:'Microsoft YaHei UI',sans-serif}
 .mos-desktop .review-blocks .mos-section { padding:16px 0; border-color:var(--line); }
 .mos-desktop .review-blocks .mos-section:first-child { border:0; }
-.mos-desktop .review-blocks .review-assist { padding:10px 0; }
+.mos-desktop .review-blocks .review-assist { padding:14px 0; }
+.mos-desktop .review-blocks .review-assist>summary { font-size:14px; font-weight:600; }
+.mos-desktop .review-assist [role=status] { color:var(--mos-accent); }
 .mos-desktop .review-assist textarea { margin:12px 0; }
 .mos-desktop .review-blocks summary { font-size:13px; }
 .mos-desktop .review-memory { position:relative; padding:7px 0 7px 19px; line-height:1.75; }
@@ -70,6 +72,8 @@
 }
 .mos-desktop .review-memory time { font-weight:600; margin-bottom:3px; }
 .mos-desktop .review-memory .mos-link { color:var(--mos-muted); padding:2px 0; min-height:24px; font-size:12px; }
+.mos-desktop .single-note time { padding-right:82px; }
+.mos-desktop .single-note .mos-link { position:absolute; top:6px; right:0; }
 .mos-desktop .mos-review .review-blocks .mos-fact { padding:9px 0; line-height:1.75; }
 .mos-desktop .mos-review .mos-fact .mos-row { padding:0; }
 .mos-desktop .mos-review h2 { margin:0 0 10px; font-size:17px; gap:9px; }

@@ -4,7 +4,7 @@ import { ArrowLeft, Search, PanelsTopLeft, ArrowRight, CalendarRange, ChevronLef
 import type { Data, Host, Range, RecordItem } from './types';
 import { tasks } from './core';
 import { rangeFor } from './review';
-import { recordPath } from './store';
+import { recordPath, TODO } from './store';
 import { Explore } from './Explore';
 import { ReviewView } from './ReviewView';
 
@@ -16,6 +16,8 @@ type Page = typeof navigation[number][0];
 
 type Desktop = {
   root: string;
+  nickname: string;
+  settings: (data:Data) => React.ReactNode;
   choose: () => void;
   toggleTheme: () => void;
   openDay: (date: string) => void;
@@ -166,11 +168,10 @@ function Workspace({host, desktop}: AppProps) {
       {data && range && <>
         {data.warnings.length > 0 && <details className="mos-warning"><summary>有 {data.warnings.length} 条读取提示</summary>
           {data.warnings.map((warning, i) => <p key={i}>{warning}</p>)}</details>}
-        {desktop ? <Today startGoal={goGoal} showRecord={showRecord} updated={(before,after)=>setData(d=>d?.todo?.text===before?{...d,todo:{...d.todo,text:after}}:d)} hidden={page!=='此刻'} calendar={<Calendar data={data} desktop={desktop}/>} go={navigate} openDay={desktop.openDay} data={data} host={host} review={startReview} report={setError}/> : page==='此刻' && <Home hidden={page !== '此刻'} data={data} host={host} review={startReview} report={setError}/>}
+        {desktop ? <Today nickname={desktop.nickname} startGoal={goGoal} showRecord={showRecord} updated={(before,after)=>setData(d=>d&&(d.todo?.text??null)===before?{...d,todo:{path:TODO,text:after}}:d)} hidden={page!=='此刻'} calendar={<Calendar data={data} desktop={desktop}/>} go={navigate} openDay={desktop.openDay} data={data} host={host} review={startReview} report={setError}/> : page==='此刻' && <Home hidden={page !== '此刻'} data={data} host={host} review={startReview} report={setError}/>}
         {visited.has('复盘')&&<div hidden={page !== '复盘'}><ReviewView data={data} host={host} reload={load} range={range} select={startReview} onDirty={setDirty} notify={desktop?inform:undefined}/></div>}
-        {desktop ? navigation.map(([name]) => name !== '此刻' && name !== '复盘' && visited.has(name) &&
-          <div key={name} hidden={page !== name}><Explore onEditing={bind[name]} startGoal={name==='方向'?startGoal:0} page={name} data={data} host={host} reload={reload}/></div>) :
-          page !== '此刻' && page !== '复盘' && <Explore page={page} data={data} host={host} reload={reload}/>}
+        {navigation.map(([name]) => name !== '此刻' && name !== '复盘' && visited.has(name) &&
+          <div key={name} hidden={page !== name}>{desktop&&name==='设置'?desktop.settings(data):<Explore onEditing={bind[name]} startGoal={name==='方向'?startGoal:0} page={name} data={data} host={host} reload={reload}/>}</div>)}
       </>}
     </div>
   </div>;

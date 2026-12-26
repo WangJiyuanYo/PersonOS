@@ -39,7 +39,17 @@ function Editor({start,props,close}:{start:RecordItem;props:Props;close:(saved?:
   window.addEventListener('beforeunload',warn);
   return ()=>window.removeEventListener('beforeunload',warn);
  },[dirty]);
- const matches=useMemo(()=>query.trim()?search(data.entries,query).slice(0,6):[],[data.entries,query]);
+ const matches=useMemo(()=>{
+  if(!query.trim())return [];
+  const used=new Set(item.evidence.map(source=>`${source.path}:${source.line}`));
+  return search(data.entries,query).filter(source=>!used.has(`${source.path}:${source.line}`)).slice(0,6);
+ },[data.entries,query,item.evidence]);
+ const evidenceInput=useRef<HTMLInputElement>(null);
+ function addEvidence(source:Evidence){
+  change({evidence:[...item.evidence,source]});
+  evidenceInput.current?.focus();
+  evidenceInput.current?.select();
+ }
  const cycle=(id:string)=>{const seen=new Set([item.id]);while(id){if(seen.has(id))return true;seen.add(id);id=data.records.find(x=>x.id===id)?.parentId??''}return false};
  return <form className="mos-editor" onSubmit={async ev=>{ev.preventDefault();if(busy)return;if(!item.title.trim())return error('请写一个标题');if(item.kind==='来信'&&!item.review)return error('请选一个打开日期');lock(true);try{await host.saveRecord({...item,title:item.title.trim()});await reload();close(true)}catch(e){error(String(e))}finally{lock(false)}}}>
  <div className="mos-edit-actions">
@@ -63,14 +73,21 @@ function Editor({start,props,close}:{start:RecordItem;props:Props;close:(saved?:
  <details><summary>日期、领域、状态与关联上级</summary>
  <div className="mos-fields"><label>日期<input type="date" required value={item.date} onChange={e=>change({date:e.target.value})}/></label>
  {item.kind!=='来信'&&<label>回看日期<input type="date" value={item.review} onChange={e=>change({review:e.target.value})}/></label>}
- <label>领域<input list="mos-areas" value={item.area} onChange={e=>change({area:e.target.value})}/><datalist id="mos-areas">{areas.map(a=><option key={a}>{a}</option>)}</datalist></label>
+ <label>领域<input list={`mos-areas-${props.page}`} value={item.area} onChange={e=>change({area:e.target.value})}/><datalist id={`mos-areas-${props.page}`}>{areas.map(a=><option key={a}>{a}</option>)}</datalist></label>
  <label>状态<select value={item.status} onChange={e=>change({status:e.target.value})}>{Array.from(new Set([item.status,...(item.kind==='洞察'?['待验证','符合','部分符合','不符合','已改变','已归档']:labels)])).map(v=><option key={v}>{v}</option>)}</select></label>
  <label>关联上级<select value={item.parentId??''} onChange={e=>change({parentId:e.target.value||undefined})}><option value="">无</option>{data.records.filter(r=>plans.includes(r.kind)&&!cycle(r.id)).map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></label></div>
  </details>
  <details><summary>依据与反例 · {item.evidence.length} 条引用</summary>
- <label>添加依据或反例<input value={query} placeholder="搜索日记中的词句" onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing)e.preventDefault()}} onChange={e=>find(e.target.value)}/></label>
- {query.trim()&&!matches.length&&<small role="status">没有找到相关日记，试试更短的词。</small>}
- {matches.map((e,i)=><button key={i} type="button" className="mos-row" onClick={()=>{change({evidence:[...item.evidence,e]});find('')}}>＋ {e.date}　{simple(e.quote)}</button>)}
+ <label>添加依据或反例<input ref={evidenceInput} value={query} placeholder="搜索日记中的词句，回车添加首条" onKeyDown={event=>{
+  if(event.nativeEvent.isComposing)return;
+  if(event.key==='Escape'&&query){event.preventDefault();find('')}
+  if(event.key==='Enter'){
+   event.preventDefault();
+   if(!event.repeat&&matches[0])addEvidence(matches[0]);
+  }
+ }} onChange={event=>find(event.target.value)}/></label>
+ {query.trim()&&!matches.length&&<small role="status">没有更多可添加的日记，试试其他关键词。</small>}
+ {matches.map(source=><button key={`${source.path}:${source.line}`} type="button" className="mos-row" onClick={()=>addEvidence(source)}>＋ {source.date}　<span>{excerpt(source.quote,query)}</span></button>)}
  {item.evidence.map((e,i)=><div className="mos-tools" key={i}><Quote host={host} e={e}/><button type="button" onClick={()=>change({evidence:item.evidence.filter((_,j)=>i!==j)})}>移除引用</button></div>)}
  </details></fieldset></form>
 }
@@ -86,7 +103,8 @@ function Panel(props:Props){
  const kinds:Kind[]=page==='方向'?plans:page==='镜子'?['洞察']:['章节','来信'];
  const invalidRange=!!from&&!!to&&from>to;
  const hasFilters=!!(q||from||to||echo);
- const reset=()=>{setQ('');setFrom('');setTo('');toggle(false);more(15);searchInput.current?.focus()};
+ const clearDates=()=>{setFrom('');setTo('');toggle(false);more(15);searchInput.current?.focus()};
+ const reset=()=>{setQ('');clearDates()};
  const looking=!editor&&(page==='时间线'||page==='镜子');
  const filtered=useMemo(()=>!looking||invalidRange?[]:data.entries.filter(e=>
   e.body.trim()&&e.date<=data.today&&(!from||e.date>=from)&&(!to||e.date<=to)&&
@@ -161,7 +179,7 @@ function Panel(props:Props){
  },[savedMessage,editor]);
  function closeEditor(saved?:boolean){
   returnToRecord.current=editor?.id;
-  setSavedMessage(saved?'记录已保存。':'');
+  setSavedMessage(saved?page==='时间线'&&editor?.kind==='洞察'?'观察已保存，可在「镜子」查看。':'记录已保存。':'');
   edit(undefined);
  }
  if(page==='设置')return <main className="mos-section mos-preferences"><h1>数据与隐私</h1>
@@ -198,6 +216,7 @@ function Panel(props:Props){
  {!timeline&&<h2><Search/>找一找过去的想法</h2>}
  <div className="mos-fields"><label>关键词<input ref={searchInput} type="search" value={q} placeholder="搜一句话、一个地方…" onChange={e=>{setQ(e.target.value);more(15)}}/></label><label>从<input type="date" aria-invalid={invalidRange} value={from} onChange={e=>{setFrom(e.target.value);more(15)}}/></label><label>到<input type="date" aria-invalid={invalidRange} value={to} onChange={e=>{setTo(e.target.value);more(15)}}/></label></div>
  <div className="mos-tools"><button aria-pressed={echo} onClick={()=>{toggle(!echo);more(15)}}>{echo?'显示全部日期':'那年今日'}</button>
+ {q.trim()&&(from||to||echo)&&<button onClick={clearDates}>不限日期</button>}
  {hasFilters&&<button onClick={reset}>清除筛选</button>}
  {!invalidRange&&<small role="status">{searching?'正在检索…':`${dateCount} 个日期 · ${hits.length} 条匹配`}</small>}</div>
  <div ref={results} className="mos-search-results" aria-busy={searching} inert={searching}>

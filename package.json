@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsc -p desktop/tsconfig.json && node desktop/pack.mjs",
     "start": "\"dist/Myself OS/Myself OS.exe\"",
-    "test:desktop": "node tests/desktop.mjs",
+    "test:desktop": "tsc -p desktop/tsconfig.json && node tests/run-desktop.mjs",
     "build:plugin": "tsc --noEmit && node build.mjs",
     "test": "vitest run",
     "check": "tsc --noEmit",

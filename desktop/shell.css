@@ -79,6 +79,12 @@
 .mos-desktop .recent-copy strong small{font-weight:400}
 .mos-desktop .recent-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mos-muted);font-size:12px}
 .mos-desktop .todo-inbox{margin-top:4px}.mos-desktop .todo-inbox .todo-disclose{color:var(--mos-accent);font-size:14px;gap:6px;padding:6px 2px}.mos-desktop .todo-disclose[aria-expanded=true] svg{transform:rotate(90deg)}.mos-desktop .todo-inbox>small{display:block;font-size:12px;margin:3px 0 8px 4px}.mos-desktop .todo-line .todo-pin{font-size:12px;color:var(--mos-accent);background:var(--focus);white-space:nowrap;flex-shrink:0;padding:4px 9px}.mos-desktop .todo-panel>.todo-line .todo-pin{background:transparent;color:var(--mos-muted)}
+.mos-desktop .todo-added{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--mos-accent);margin-bottom:8px}
+.mos-desktop .todo-tools{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.mos-desktop .todo-tools input{min-width:0;flex:1;padding:6px 10px;font-size:14px}
+.mos-desktop .todo-tools button{display:grid;place-items:center;padding:0;width:36px;height:36px;flex:none}
+.mos-desktop .todo-tools button[type=submit]:enabled{background:var(--mos-accent);color:var(--panel)}
+.mos-desktop .todo-results .todo-line:has(:checked) .todo-title{text-decoration:line-through;color:var(--mos-muted)}
 .mos-desktop .todo-line{gap:2px;padding:1px 0}.mos-desktop .todo-line .todo-check{display:grid;place-items:center;cursor:pointer;width:32px;min-height:39px;flex-shrink:0}
 .mos-desktop .todo-check input[type=checkbox]{appearance:auto;min-width:17px;min-height:17px;width:17px;height:17px;cursor:pointer;accent-color:var(--mos-accent);padding:0;margin:0;border-radius:5px}
 .mos-desktop .todo-check input:disabled{cursor:wait;opacity:.65}.mos-desktop .todo-line .todo-title{display:flex;min-width:0;flex:1;border:none;background:none;text-align:left;padding:9px 4px;gap:10px;overflow-wrap:anywhere;font-size:14px}

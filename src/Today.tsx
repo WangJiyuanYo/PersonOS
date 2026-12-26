@@ -7,7 +7,7 @@ import {rangeFor} from './review';
 import type {Data,Host,Range,RecordItem} from './types';
 
 function greeting(){const h=new Date().getHours();return h<5?'夜深了':h<11?'早上好':h<14?'中午好':h<18?'下午好':'晚上好'}
-export function Today({startGoal,showRecord,updated,data,host,review,report,hidden,calendar,openDay,go}:{startGoal:()=>void;showRecord:(r:RecordItem)=>void;updated:(before:string,after:string)=>void;data:Data;host:Host;review:(r:Range)=>void;report:(msg:string)=>void;hidden:boolean;calendar:ReactNode;openDay:(date:string)=>void;go:(p:'方向'|'时间线')=>void}){
+export function Today({nickname,startGoal,showRecord,updated,data,host,review,report,hidden,calendar,openDay,go}:{nickname:string;startGoal:()=>void;showRecord:(r:RecordItem)=>void;updated:(before:string|null,after:string)=>void;data:Data;host:Host;review:(r:Range)=>void;report:(msg:string)=>void;hidden:boolean;calendar:ReactNode;openDay:(date:string)=>void;go:(p:'方向'|'时间线')=>void}){
  const [hello,setHello]=useState(greeting);useEffect(()=>{const t=setInterval(()=>setHello(greeting()),60000);return()=>clearInterval(t)},[]);
  const {today,records,todo}=data;
  const date=new Date(today+'T12:00:00');const week=rangeFor('week',today);
@@ -29,7 +29,7 @@ export function Today({startGoal,showRecord,updated,data,host,review,report,hidd
  return <main className="mos-home today" hidden={hidden}>
   <section className="day-cover"><Lake/><div className="day-intro">
    <div className="day-date">{date.getFullYear()} 年 {date.getMonth()+1} 月 {date.getDate()} 日 <i/> 星期{'日一二三四五六'[date.getDay()]}</div>
-   <h1>{hello}</h1><p>{recent[0]?.date===today?'今天还有什么想留给以后的自己？':'今天，有什么想记住的？'}</p>
+   <h1>{hello}{nickname&&`，${nickname}`}</h1><p>{!recent.length?'点「写几句」，从第一篇日记开始。':recent[0].date===today?'今天还有什么想留给以后的自己？':'今天，有什么想记住的？'}</p>
    <div className="mos-tools"><button className="mos-primary" title="写今天的日记 · Ctrl + N" onClick={()=>openDay(today)}><Feather size={16}/>写几句</button><button onClick={()=>review(week)}>{weekly?weekly.status==='draft'?'继续本周复盘':'查看本周复盘':'本周复盘'}<ArrowRight size={15}/></button></div>
   </div></section>
   <div className="day-grid"><div className="day-stack">

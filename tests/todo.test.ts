@@ -17,6 +17,31 @@ afterEach(async()=>{await rm(root,{recursive:true,force:true,maxRetries:3})});
 async function bytes(expected:string,path=file){
  expect(await readFile(path)).toEqual(Buffer.from(expected,'utf8'));
 }
+it('首次创建随手记，拒绝过期快照和重复创建',async()=>{
+ const first=await disk.addTodo(null,'  买菜  ');
+ expect(first).toBe(task+'\n');
+ await expect(disk.addTodo(null,'重复创建')).rejects.toThrow('冲突');
+ await writeFile(file,checked);
+ await expect(disk.addTodo(first,'追加')).rejects.toThrow('冲突');
+ await bytes(checked);
+});
+
+it('追加保留 BOM、混合换行和末行内容，新行沿用首个换行符',async()=>{
+ const original='\uFEFF# 事项\r\n'+checked+'\n正文';
+ await writeFile(file,original);
+ const after=await disk.addTodo(original,'买菜');
+ expect(after).toBe(original+'\r\n'+task+'\r\n');
+ await bytes(after);
+});
+
+it('拒绝空白、多行以及会被代码块隐藏的待办',async()=>{
+ for(const title of [' ','买菜\n- [ ] 读书','买菜\r正文'])await expect(disk.addTodo(null,title)).rejects.toThrow();
+ expect(await readdir(root)).toEqual([]);
+ const original='示例\n```md\n';
+ await writeFile(file,original);
+ await expect(disk.addTodo(original,'买菜')).rejects.toThrow('代码块');
+ await bytes(original);
+});
 async function reject(previous:string,line:number,done:boolean,current=previous){
  await expect(disk.setTodo(previous,line,done)).rejects.toThrow();
  await bytes(current);
