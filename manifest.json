@@ -1,0 +1,9 @@
+{
+  "id": "myself-os",
+  "name": "Myself OS",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "写几句日记，回顾生活，挑选下周要做的事。",
+  "author": "PersonOS contributors",
+  "isDesktopOnly": true
+}

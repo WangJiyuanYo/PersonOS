@@ -1,0 +1,125 @@
+.mos-desktop .mos-explore .mos-editor {
+  grid-template-columns: minmax(0, 1fr);
+  scroll-margin-top: 72px;
+}
+.mos-desktop .mos-edit-actions {
+  position: sticky;
+  top: 45px;
+  z-index: 2;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--edge);
+  background: var(--panel);
+}
+.mos-desktop .mos-edit-actions strong { margin-right: auto; }
+.mos-desktop .mos-edit-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mos-desktop .mos-edit-fields :is(input, textarea, select) {
+  width: 100%;
+  scroll-margin-top: 136px;
+}
+.mos-desktop .mos-edit-fields details { border-top: 1px solid var(--edge); }
+.mos-desktop .mos-edit-fields summary {
+  padding-block: 9px;
+  color: var(--mos-accent);
+  cursor: pointer;
+}
+.mos-desktop .mos-edit-fields .mos-fields { margin: 4px 0 8px; }
+.mos-desktop .mos-explore [role=alert] { margin: 10px 0 0; font-weight: 500; }
+.mos-desktop .mos-explore .mos-record-status { color: var(--mos-accent); margin-block: 8px; }
+.mos-desktop .mos-explore [aria-invalid=true] { border-color: var(--mos-accent); }
+.mos-desktop .mos-explore :is(small, input[type=date]) { font-variant-numeric: tabular-nums; }
+.mos-desktop .mos-explore .mos-entry { scroll-margin-top: 74px; }
+.mos-desktop .mos-explore .mos-entry summary { font-weight: 600; cursor: pointer; }
+.mos-desktop .mos-explore .mos-entry summary small { font-weight: 400; }
+.mos-desktop .mos-explore .mos-quote { min-width: 0; }
+.mos-desktop .mos-quote mark {background:#ffe3a3;color:#56370d;border-radius:3px;padding-inline:1px}
+.mos-desktop .mos-quote .mos-row span {overflow-wrap:anywhere;min-width:0}
+.mos-desktop .mos-explore .mos-quote + .mos-quote { border-top: 1px solid var(--edge); }
+.mos-desktop .mos-diary-search > .mos-tools > small { margin-inline-start: auto; }
+.mos-desktop .mos-search-results { margin-top: 12px; border-top: 1px solid var(--edge); }
+.mos-desktop .mos-search-results[aria-busy='true'] { opacity: .65; }
+.mos-desktop .mos-search-results .mos-row:focus-visible { background: var(--focus); }
+.mos-desktop .mos-diary-search:has(input[type=search]:focus) > h2::after {
+  content: '↓ 选择　Enter 打开';
+  margin-inline-start: auto;
+  color: var(--mos-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.mos-desktop .mos-search-results > .mos-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--mos-bg);
+  box-shadow: none;
+}
+.mos-desktop .mos-search-results > button { margin-top: 12px; }
+.mos-desktop .mos-explore .mos-tools > .mos-quote { flex: 1 1 320px; }
+.mos-desktop .mos-explore .mos-quote .mos-row {
+  display: grid;
+  grid-template-columns: 10em minmax(0, 1fr) auto;
+  align-items: baseline;
+  line-height: 1.8;
+}
+.mos-desktop .mos-explore .mos-quote small { color: var(--mos-accent); }
+.mos-desktop .mos-diary-search { border:0; padding:0; min-width:0; }
+.mos-desktop .mirror-layout { margin-top:24px; padding:24px; background:var(--panel); border-radius:16px; }
+.mos-desktop .timeline-layout { grid-template-columns:minmax(0,1fr) clamp(240px,25cqi,298px); gap:clamp(24px,4cqi,54px); }
+.mos-desktop .timeline-layout .mos-fields { margin-top:0; grid-template-columns:minmax(140px,1fr) repeat(2,minmax(146px,.52fr)); gap:10px; }
+.mos-desktop .timeline-layout .mos-fields input { padding:10px; min-height:44px; }
+.mos-desktop .timeline-layout .mos-tools button { border-radius:22px; }
+.mos-desktop .timeline-layout .timeline-month { font:600 23px/1.4 var(--display); color:var(--plum); gap:10px; }
+.mos-desktop .timeline-layout .timeline-month small { font:italic 16px Georgia,serif; }
+.mos-desktop .timeline-layout .search-hit .mos-row {
+  grid-template-columns:78px minmax(0,1fr) auto;
+  padding:15px 8px; gap:12px; align-items:center;
+}
+.mos-desktop .timeline-layout .mos-row time { color:var(--plum); font-size:23px; gap:10px; }
+.mos-desktop .timeline-layout .mos-row time small { color:var(--mos-muted); font-size:12px; }
+.mos-desktop .timeline-layout .search-hit .mos-row > span { font-size:16px; line-height:1.85; }
+.mos-desktop .timeline-layout .search-hit svg { color:var(--mos-muted); }
+.mos-desktop .timeline-writing { min-width:0; padding-top:26px; }
+.mos-desktop .timeline-choices button {
+  border:1px solid transparent; border-radius:16px; background:var(--rail); color:var(--plum);
+  padding:20px; gap:9px 12px;
+}
+.mos-desktop .timeline-choices button + button { background:var(--focus); color:var(--mos-accent); }
+.mos-desktop .timeline-choices button:hover { border-color:currentColor; }
+.mos-desktop .timeline-choices strong { font:600 17px/1.45 var(--display); }
+.mos-desktop .timeline-choices small { line-height:1.75; }
+.mos-desktop .timeline-writing .mos-entry { border:0; border-top:1px solid var(--line); box-shadow:none; background:transparent; border-radius:0; padding:12px 0; }
+.mos-desktop .timeline-writing .mos-entry summary small { display:block; margin-top:4px; }
+.mos-desktop .timeline-writing .mos-quote .mos-row { grid-template-columns:minmax(0,1fr) auto; }
+.mos-desktop .timeline-writing .mos-quote .mos-row span { grid-column:1/-1; }
+.mos-desktop .timeline-writing .mos-quote .mos-row svg { grid-area:1/2; }
+@container workspace (max-width:820px) {
+  .mos-desktop .timeline-layout { grid-template-columns:minmax(0,1fr); gap:18px; }
+  .mos-desktop .timeline-writing { grid-row:1; padding-top:0; }
+  .mos-desktop .timeline-choices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mos-desktop .timeline-choices button { padding:12px; gap:4px 8px; }
+  .mos-desktop .timeline-choices small { grid-column:1/-1; }
+}
+@container workspace (max-width: 540px) {
+  .mos-desktop .mos-explore :is(.mos-section, .mos-entry, .mos-editor) { padding: 12px; }
+  .mos-desktop .mos-explore .mos-quote .mos-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .mos-desktop .mos-explore .mos-quote span { grid-column: 1 / -1; }
+  .mos-desktop .mos-explore .mos-quote svg { grid-area: 1 / 2; }
+  .mos-desktop .mos-explore .mos-entry summary small { display: block; }
+  .mos-desktop .mos-explore .mos-section > .mos-fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+    gap: 10px;
+  }
+  .mos-desktop .mos-explore .mos-section > .mos-fields label:first-child { grid-column: 1 / -1; }
+}

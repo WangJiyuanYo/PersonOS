@@ -1,0 +1,120 @@
+/* Review sits inside the shell's workspace container. */
+.mos-desktop main.mos-review { min-width:0; overflow-wrap:anywhere; }
+.mos-desktop main.mos-review .mos-heading { padding:5px 0 12px; }
+.mos-desktop .mos-review h1 {
+  font:600 34px/1.4 var(--display); letter-spacing:.05em;
+  background:linear-gradient(transparent 71%,var(--apricot) 71% 91%,transparent 91%);
+}
+.mos-desktop .mos-review .mos-history > summary {
+  display:flex; align-items:center; width:fit-content; padding:6px 10px; border-radius:9px;
+  font-weight:500;
+}
+.mos-desktop .mos-review .mos-history > summary:hover { background:var(--focus); }
+.mos-desktop .mos-review .mos-history[open] { max-height:none; overflow:visible; }
+.mos-desktop .mos-review .review-history-list {
+  max-height:min(34vh,290px); overflow:auto; margin-top:6px; padding:6px;
+  background:var(--panel); border:1px solid var(--mos-border); border-radius:14px;
+}
+.mos-desktop .mos-review button.mos-row { padding:7px 10px; flex-wrap:wrap; font-size:14px; font-variant-numeric:tabular-nums; }
+.mos-desktop .mos-review button.mos-row[aria-current=true] { background:var(--focus); color:var(--mos-accent); font-weight:600; }
+.mos-desktop .mos-review .review-nav { display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; }
+.mos-desktop main.mos-review [aria-label='复盘周期'] { max-width:100%; gap:4px; }
+.mos-desktop main.mos-review [aria-label='复盘周期'] button { border:0; min-height:32px; padding:5px clamp(9px,1.6cqi,17px); border-radius:26px; }
+.mos-desktop .mos-review [aria-pressed=false]:not(:hover) { background:transparent; color:var(--mos-muted); }
+.mos-desktop .mos-review button[aria-pressed=true]:hover { background:var(--mos-accent); color:var(--mos-on-accent); }
+.mos-desktop .mos-review button[aria-expanded=true] { box-shadow:inset 0 0 0 1px var(--mos-accent); }
+.mos-desktop .mos-review .mos-dates,.mos-desktop .mos-review .mos-unsaved {
+  background:var(--focus); margin:8px 0; padding:8px 12px; border-radius:12px;
+}
+.mos-desktop .mos-review .mos-dates label { min-width:0; gap:2px; }
+.mos-desktop .mos-review .mos-dates input { width:100%; padding:5px 8px; }
+.theme-dark .mos-desktop .mos-review input[type=date] { color-scheme:dark; }
+.mos-desktop .mos-review .review-step { min-width:0; flex-wrap:nowrap; }
+.mos-desktop .mos-review .review-step button { flex:none; width:32px; min-height:32px; border-radius:50%; border:0; background:var(--rail); }
+.mos-desktop .mos-review .review-step strong { font-weight:600; text-align:center; }
+.mos-desktop .mos-review small b,.mos-desktop .mos-review [role=status] { color:var(--mos-accent); }
+.mos-desktop .mos-review [role=alert] { color:color-mix(in srgb,var(--mos-ink) 48%,#d47a30); }
+
+.mos-desktop .review-blocks {
+  display:grid; grid-template-columns:minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items:stretch; gap:0; background:var(--panel); border-radius:12px;
+  box-shadow:0 2px 2px #41233306,0 10px 36px #41233309;
+}
+.mos-desktop :is(.review-reading,.review-writing) {
+  min-width:0; padding:6px clamp(18px,3cqi,40px);
+}
+.mos-desktop .review-reading {
+  background:linear-gradient(90deg,transparent 94%,#44253708),linear-gradient(150deg,var(--rail),var(--panel) 90%);
+  border-radius:12px 0 0 12px; border-right:1px solid var(--edge);
+}
+.mos-desktop .review-writing { background:linear-gradient(90deg,#44253706,transparent 4%); }
+.mos-desktop .review-memories h2 svg,.mos-desktop .review-memory time{color:var(--plum)}
+.mos-desktop .review-memory>div{font:16px/1.85 var(--display)}
+.mos-desktop .review-memory time{font:italic 16px/1.6 Georgia,serif}
+.mos-desktop .review-memory>div .mos-link{font-family:'Microsoft YaHei UI',sans-serif}
+.mos-desktop .review-blocks .mos-section h2{font:600 19px/1.5 var(--display)}
+.mos-desktop .review-blocks h2 small{font-family:'Microsoft YaHei UI',sans-serif}
+.mos-desktop .review-blocks .mos-section { padding:16px 0; border-color:var(--line); }
+.mos-desktop .review-blocks .mos-section:first-child { border:0; }
+.mos-desktop .review-blocks .review-assist { padding:10px 0; }
+.mos-desktop .review-assist textarea { margin:12px 0; }
+.mos-desktop .review-blocks summary { font-size:13px; }
+.mos-desktop .review-memory { position:relative; padding:7px 0 7px 19px; line-height:1.75; }
+.mos-desktop .review-suggestions { margin-bottom:9px; }
+.mos-desktop .review-memory::before {
+  content:''; position:absolute; top:17px; left:0; width:7px; height:7px;
+  border-radius:50%; background:var(--mos-accent); box-shadow:0 0 0 4px var(--focus);
+}
+.mos-desktop .review-memory:not(:last-of-type)::after {
+  content:''; position:absolute; top:30px; left:3px; bottom:-10px; border-left:1px solid var(--line);
+}
+.mos-desktop .review-memory time { font-weight:600; margin-bottom:3px; }
+.mos-desktop .review-memory .mos-link { color:var(--mos-muted); padding:2px 0; min-height:24px; font-size:12px; }
+.mos-desktop .mos-review .review-blocks .mos-fact { padding:9px 0; line-height:1.75; }
+.mos-desktop .mos-review .mos-fact .mos-row { padding:0; }
+.mos-desktop .mos-review h2 { margin:0 0 10px; font-size:17px; gap:9px; }
+.mos-desktop .review-blocks h2 small { font-size:13px; font-variant-numeric:tabular-nums; }
+.mos-desktop .review-writing .review-notes > textarea {
+  background:repeating-linear-gradient(transparent 0 31px,var(--edge) 31px 32px) local;
+  background-position:0 5px; border-color:transparent; border-radius:5px;
+  padding:5px 4px; line-height:32px; min-height:110px; font-size:16px;
+}
+.mos-desktop .review-writing .review-notes label { font-weight:500; gap:8px; }
+.mos-desktop .review-writing .review-notes label textarea { font-weight:400; border-color:var(--edge); }
+.mos-desktop .review-plans .review-add { background:var(--focus); color:var(--mos-accent); border:0; border-radius:22px; min-height:36px; }
+.mos-desktop .mos-review p { margin:4px 0 8px; font-size:14px; line-height:1.7; }
+.mos-desktop .mos-review p:last-child { margin-bottom:0; }
+.mos-desktop .mos-review .mos-action { margin:12px 0; grid-template-columns:minmax(0,1fr) auto; }
+.mos-desktop .mos-review .mos-action textarea { grid-column:1/-1; }
+.mos-desktop .mos-review .mos-action select { width:100%; }
+.mos-desktop .mos-review .review-action-error { grid-column:1 / -1; }
+.mos-desktop .mos-review textarea[aria-invalid=true] { border-color:var(--mos-accent); }
+.mos-desktop .mos-review :is(textarea,select) { padding:7px 10px; line-height:1.65; }
+.mos-desktop .mos-review .review-notes textarea { margin-bottom:18px; }
+.mos-desktop .mos-review .review-notes label textarea { margin:0; }
+.mos-desktop .mos-review textarea:read-only { field-sizing:content; min-height:2.8em; background:var(--rail); }
+
+/* Override both the shared sticky footer and the shell's bottom shadow. */
+.mos-desktop main.mos-review footer.mos-save {
+  position:static; inset:auto; z-index:auto; box-shadow:none; border:0;
+  background:transparent; padding:18px 0;
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+}
+.mos-desktop .mos-review .review-feedback { flex:1 1 245px; min-width:0; font-variant-numeric:tabular-nums; }
+.mos-desktop .mos-review .review-feedback .mos-warning { margin:5px 0 0; background:var(--mos-bg); }
+@container workspace (max-width:750px) {
+  .mos-desktop .review-blocks { grid-template-columns:minmax(0,1fr); }
+  .mos-desktop .review-reading { background:var(--rail); border:0; border-radius:12px 12px 0 0; }
+  .mos-desktop .review-writing { background:none; }
+  .mos-desktop .review-blocks .mos-section { padding-block:14px; }
+}
+@container workspace (max-width:640px) {
+  .mos-desktop .mos-review .review-step { width:100%; justify-content:space-between; gap:4px; }
+  .mos-desktop .mos-review .mos-save button { padding:7px 9px; }
+}
+@container workspace (max-width:410px) {
+  .mos-desktop main.mos-review [aria-label='复盘周期'] { display:grid; width:100%; grid-template-columns:repeat(4,minmax(0,1fr)) minmax(56px,1.65fr); }
+  .mos-desktop main.mos-review [aria-label='复盘周期'] button { padding-inline:2px; }
+  .mos-desktop .mos-review .mos-dates label { width:100%; }
+  .mos-desktop .mos-review .review-step strong { font-size:14px; }
+}

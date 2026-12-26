@@ -1,0 +1,132 @@
+html,body,#root{height:100%;margin:0;overflow:hidden}
+body{font:15px/1.65 'Segoe UI','Microsoft YaHei UI',sans-serif;background:var(--paper);color:var(--ink)}
+body.theme-dark{color-scheme:dark}
+.start{margin:25vh auto;max-width:540px;text-align:center}
+.start button{border-radius:9px;font:inherit;color:inherit;border:1px solid var(--line);padding:7px 16px;cursor:pointer;background:transparent;display:inline-flex;align-items:center;gap:6px}
+.start button:hover{background:var(--pale)}
+.start button.emphasis{background:var(--accent);color:white;border-color:transparent}
+.toast{background:var(--ink);color:var(--paper);border-radius:10px;position:fixed;bottom:26px;left:50%;transform:translateX(-50%);padding:12px 24px;z-index:20;cursor:pointer}
+
+body { --field:#fffefa; --paper:#fbf9f4; --ink:#212539; --line:#d9d3ca; --hint:#5b6071; --accent:#5148a3; --pale:#eceaf9; }
+body.theme-dark { --field:#232432; --paper:#191a25; --ink:#f5f2ec; --line:#48495c; --hint:#bcbfd2; --accent:#c3bcff; --pale:#353251; }
+body.theme-dark .start button.emphasis { color:var(--paper); }
+.note-sheet {
+  --sun:#f8d99355;
+  --gold:#a47427;
+  --rule:#66345312;
+  --danger:#a03e30;
+  --leading:36px;
+  box-sizing:border-box;
+  width:min(820px, 94vw);
+  height:min(800px, 92vh);
+  max-width:100vw;
+  max-height:100vh;
+  padding:0 clamp(24px, 5vw, 56px);
+  margin:auto;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:radial-gradient(ellipse 58% 185px at 78% -50px, var(--sun), transparent), var(--field);
+  color:var(--ink);
+  box-shadow:0 24px 88px #081e1933, 0 4px 16px #081e1914;
+  font:inherit;
+}
+.theme-dark .note-sheet {
+  --sun:#dbaf5722;
+  --gold:#e5be77;
+  --rule:#cbebda12;
+  --danger:#ffab98;
+}
+.note-sheet[open] {display:flex;flex-direction:column}
+.note-sheet::backdrop {background:#30172b70;backdrop-filter:blur(9px)}
+.note-sheet :is(header,footer,button,small,footer>span,[role=status]) {display:flex;align-items:center;gap:8px}
+.note-sheet :is(header,footer) {flex:none;gap:12px}
+.note-sheet header {padding:clamp(16px, 3.5vh, 34px) 0 18px;border-bottom:1px solid var(--line)}
+.note-sheet .note-heading,.note-sheet footer>span {min-width:0;margin-right:auto}
+.note-sheet small,.note-sheet [role=status],.note-sheet footer>span {font-size:13px;line-height:20px;color:var(--hint);white-space:nowrap}
+.note-sheet .note-heading small {color:var(--accent);letter-spacing:.06em}
+.note-sheet .note-heading span {border-left:1px solid var(--line);padding-left:12px;margin-left:4px;color:var(--hint)}
+.note-sheet h2 {
+  margin:5px 0 0;
+  font:600 29px/1.25 Georgia,'Songti SC',SimSun,serif;
+  letter-spacing:.035em;
+  font-variant-numeric:lining-nums tabular-nums;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.note-sheet [role=status]::before {content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--rule)}
+.note-sheet [role=status].pending::before {background:var(--gold)}
+.note-sheet [role=status].failed::before {background:var(--danger)}
+.note-sheet :is(textarea,article) {
+  flex:1 1 0;
+  min-height:0;
+  box-sizing:border-box;
+  width:100%;
+  padding:18px 6px;
+  resize:none;
+  border:0;
+  outline:none;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scroll-padding-block:32px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--line) transparent;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font:18px/var(--leading) 'Songti SC','Source Han Serif SC','Noto Serif CJK SC','Microsoft YaHei UI',serif;
+  letter-spacing:.035em;
+  color:inherit;
+  caret-color:var(--accent);
+  background:linear-gradient(to top,var(--rule) 1px,transparent 1px) 0 18px / 100% var(--leading) local;
+}
+.note-sheet textarea::placeholder {color:var(--hint);opacity:.84}
+.note-sheet mark {display:block;color:inherit;background:var(--pale);box-shadow:-3px 0 var(--gold);border-radius:3px}
+.note-sheet [role=alert] {flex:none;max-height:12vh;margin:0;padding:8px 0;overflow:auto;overflow-wrap:anywhere;font-size:13px;color:var(--danger)}
+.note-sheet footer {padding:clamp(14px, 2.6vh, 24px) 0;border-top:1px solid var(--line)}
+.note-sheet svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.note-sheet footer>span svg {color:var(--accent)}
+.note-sheet kbd {padding:0 6px;border:1px solid var(--line);border-radius:5px;font:12px/20px 'Segoe UI',sans-serif}
+.note-sheet .note-path {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;border-left:1px solid var(--line);padding-left:8px}
+.note-sheet button {
+  flex:none;
+  justify-content:center;
+  padding:0 17px;
+  height:39px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  font:inherit;
+  font-size:14px;
+  font-weight:500;
+  line-height:1.4;
+  color:inherit;
+  background:transparent;
+  cursor:pointer;
+  transition:background-color .16s,box-shadow .16s;
+}
+.note-sheet header button {width:34px;height:34px;padding:0;border:0;border-radius:50%;color:var(--hint)}
+.note-sheet button:hover:enabled {background:var(--pale)}
+.note-sheet button.emphasis {background:var(--accent);border-color:transparent;color:white}
+.theme-dark .note-sheet button.emphasis {background:var(--accent);color:var(--field)}
+.note-sheet button.emphasis:hover:enabled {background:#443b92;box-shadow:0 3px 10px #443b9226;color:white}
+@media (prefers-reduced-motion:reduce) {
+  .note-sheet button {transition:none}
+  .mos-desktop button:active:not(:disabled) {transform:none}
+}
+.note-sheet button.discard {color:var(--danger);border-color:currentColor}
+.note-sheet button:disabled {opacity:.55;cursor:default}
+.note-sheet button:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.note-sheet :is(textarea,article):focus-visible {box-shadow:inset 0 1px var(--accent)}
+@media (max-height:560px) {
+  .note-sheet {--leading:32px;border-radius:16px}
+  .note-sheet header,.note-sheet footer {padding:12px 0}
+  .note-sheet h2 {font-size:25px;margin-top:2px}
+  .note-sheet :is(textarea,article) {font-size:17px;padding-block:10px;background-position-y:10px}
+}
+@media (max-width:540px) {
+  .note-sheet {padding-inline:16px}
+  .note-sheet kbd,.note-sheet .note-path {display:none}
+  .note-sheet footer {gap:6px}
+  .note-sheet footer>span {white-space:normal}
+  .note-sheet footer button {padding-inline:10px}
+}
